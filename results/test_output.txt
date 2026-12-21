@@ -1,6 +1,6 @@
 === UNIT TESTS ===
-Module 1  Graph / BFS / DFS / Dijkstra / Union-Find / Kruskal: 46 / 46  PASS
-Module 2  Hash table / Trie / Brute force / Boyer-Moore: 41 / 41  PASS
+Module 1  Graph / BFS / DFS / Dijkstra / Union-Find / Kruskal: 47 / 47  PASS
+Module 2  Hash table / Trie / Brute force / Boyer-Moore: 44 / 44  PASS
 Module 3  Merge sort / Quick sort / Heap / Queue: 23 / 23  PASS
-Module 4  Fenwick / Segment tree / AVL / Topological sort: 40 / 40  PASS
-TOTAL: 150 passed, 0 failed
+Module 4  Fenwick / Segment tree / AVL / Topological sort: 41 / 41  PASS
+TOTAL: 155 passed, 0 failed
