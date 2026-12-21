@@ -1,0 +1,38 @@
+name: build-test-benchmark
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (-O2 -Wall -Wextra)
+        run: g++ -std=c++17 -O2 -Wall -Wextra -o socialnet src/*.cpp
+
+      - name: Unit tests
+        run: ./socialnet --test | tee results/test_output.txt
+
+      - name: Demo
+        run: ./socialnet --demo | tee results/demo_output.txt
+
+      - name: Sanitizer build (address + undefined behaviour) and tests
+        run: |
+          g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -o socialnet_san src/*.cpp
+          ./socialnet_san --test
+
+      - name: Benchmarks
+        run: ./socialnet --benchmark results/benchmark.csv | tee results/benchmark_output.txt
+
+      - name: Environment info
+        run: |
+          { g++ --version | head -1; echo "runner: $(uname -sr)"; lscpu | grep -E 'Model name|^CPU\(s\)'; } | tee results/environment.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/
