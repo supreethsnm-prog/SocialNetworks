@@ -1,4 +1,4 @@
 g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
 runner: Linux 7.0.0-1024-azure
 CPU(s):                                  4
-Model name:                              AMD EPYC 9V74 80-Core Processor
+Model name:                              AMD EPYC 9V45 96-Core Processor
