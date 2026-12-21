@@ -96,27 +96,39 @@ void benchLookup() {
     std::mt19937 rng(43);
     const int queries = 2000;
     for (int n = 1000; n <= 64000; n *= 2) {
-        UserTable table;  // starts at capacity 7 and grows by rehashing
-        std::vector<User> users;
-        double insertMs = medianMs([&] {
+        // n distinct, randomly spread user ids (sequential ids would hash perfectly and flatter the table)
+        std::vector<int> idPool;
+        while (static_cast<int>(idPool.size()) < n) {
+            idPool.push_back(1 + static_cast<int>(rng() % 1000000000));
+            if (static_cast<int>(idPool.size()) == n) {
+                std::sort(idPool.begin(), idPool.end());
+                idPool.erase(std::unique(idPool.begin(), idPool.end()), idPool.end());
+            }
+        }
+        std::shuffle(idPool.begin(), idPool.end(), rng);
+        const double insertMs = medianMs([&] {
             UserTable t;
-            for (int i = 1; i <= n; ++i) t.insert({i, "", i});
+            for (int id : idPool) t.insert({id, "", id});
             g_sink += t.size();
         }, 3);
-        for (int i = 1; i <= n; ++i) {
-            table.insert({i, "", i});
-            users.push_back({i, "", i});
+        UserTable table;
+        std::vector<User> users;
+        for (int id : idPool) {
+            table.insert({id, "", id});
+            users.push_back({id, "", id});
         }
         std::vector<int> ids(queries);
-        for (int& id : ids) id = 1 + static_cast<int>(rng() % n);
-        record("User lookup (2000 queries)", "Hash table", n, medianMs([&] {
-                   for (int id : ids) g_sink += table.find(id)->followers;
-               }), "alpha=" + std::to_string(table.loadFactor()).substr(0, 4) + " chain=" + std::to_string(table.longestChain()));
-        record("User lookup (2000 queries)", "Linear scan", n, medianMs([&] {
-                   for (int id : ids)
-                       for (const User& u : users)
-                           if (u.id == id) { g_sink += u.followers; break; }
-               }), "");
+        for (int& id : ids) id = idPool[rng() % n];
+        const double hashMs = medianMs([&] {
+            for (int id : ids) g_sink += table.find(id)->followers;
+        });
+        const double scanMs = medianMs([&] {
+            for (int id : ids)
+                for (const User& u : users)
+                    if (u.id == id) { g_sink += u.followers; break; }
+        });
+        record("User lookup (2000 queries)", "Hash table", n, hashMs, "alpha=" + std::to_string(table.loadFactor()).substr(0, 4) + " longest_chain=" + std::to_string(table.longestChain()));
+        record("User lookup (2000 queries)", "Linear scan", n, scanMs, "");
         record("Build n users", "Hash insert", n, insertMs, "");
     }
 }
@@ -232,12 +244,13 @@ void benchAvlAndTopo() {
     std::mt19937 rng(48);
     for (int n = 1000; n <= 128000; n *= 2) {
         int height = 0;
-        record("AVL leaderboard", "Insert n users (sorted keys)", n, medianMs([&] {
-                   Leaderboard lb;
-                   for (int i = 1; i <= n; ++i) lb.insert(i, i);
-                   height = lb.height();
-                   g_sink += lb.size();
-               }, 3), "height=" + std::to_string(height) + " log2n=" + std::to_string(static_cast<int>(std::log2(n))));
+        const double insertMs = medianMs([&] {
+            Leaderboard lb;
+            for (int i = 1; i <= n; ++i) lb.insert(i, i);
+            height = lb.height();
+            g_sink += lb.size();
+        }, 3);
+        record("AVL leaderboard", "Insert n users (sorted keys)", n, insertMs, "height=" + std::to_string(height) + " log2n=" + std::to_string(static_cast<int>(std::log2(n))));
         Leaderboard lb;
         for (int i = 1; i <= n; ++i) lb.insert(i, i);
         std::vector<int> ids(10000);
