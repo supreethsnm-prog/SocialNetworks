@@ -16,7 +16,7 @@ public:
     explicit FenwickTree(int n);
     bool add(int pos, long long delta);        // false if pos out of range
     long long prefix(int pos) const;           // sum of positions 1..pos
-    long long range(int l, int r) const;       // sum of positions l..r (0 if invalid)
+    long long range(int l, int r) const;       // sum of positions l..r; ends are clamped to 1..n, 0 if empty
     int size() const { return n_; }
 
 private:
@@ -72,7 +72,9 @@ public:
     Leaderboard(const Leaderboard&) = delete;
     Leaderboard& operator=(const Leaderboard&) = delete;
 
-    bool insert(int userId, int followers);    // false if (followers,id) already present
+    // false if (followers,id) already present. A user is identified by id: to change a
+    // user's followers call erase(id, oldFollowers) first, then insert(id, newFollowers).
+    bool insert(int userId, int followers);
     bool erase(int userId, int followers);
     bool contains(int userId, int followers) const;
     int rank(int userId, int followers) const; // 1 = most followers, -1 if absent

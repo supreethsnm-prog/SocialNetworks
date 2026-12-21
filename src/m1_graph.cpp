@@ -42,6 +42,8 @@ bool DisjointSet::connected(int a, int b) {
 
 // ---------------------------- SocialGraph ----------------------------------
 
+const std::vector<Edge> SocialGraph::kNoEdges;
+
 SocialGraph::SocialGraph(int users) : adj_(users < 0 ? 0 : users), groups_(users < 0 ? 0 : users) {}
 
 bool SocialGraph::hasFriendship(int u, int v) const {

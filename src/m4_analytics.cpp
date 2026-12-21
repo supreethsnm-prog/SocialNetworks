@@ -33,6 +33,8 @@ long long FenwickTree::range(int l, int r) const {
 // ------------------------------ SegmentTree ---------------------------------
 
 SegmentTree::Cell SegmentTree::better(const Cell& a, const Cell& b) {
+    if (a.index < 0) return b;  // "no overlap" cell: never beats a real element, even one equal to LLONG_MIN
+    if (b.index < 0) return a;
     if (a.value != b.value) return a.value > b.value ? a : b;
     return a.index <= b.index ? a : b;
 }

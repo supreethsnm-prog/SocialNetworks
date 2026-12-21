@@ -13,7 +13,8 @@ namespace sn {
 
 // ---------------------------------------------------------------------------
 // Merge sort - divide and conquer, stable, T(n) = 2T(n/2) + n = Theta(n log n)
-// in every case; O(n) extra space. `before(a, b)` = "a must come before b".
+// in every case; O(n) extra space. `before(a, b)` = "a must come before b" and must be
+// a strict ordering ('<', not '<=') or stability is lost.
 // ---------------------------------------------------------------------------
 namespace detail {
 template <class T, class Before>
@@ -71,6 +72,7 @@ void mergeSort(std::vector<T>& a, Before before) {
 }
 
 // Quick sort: Theta(n log n) average, O(n^2) worst case, NOT stable.
+// `before` must be a strict weak ordering (like std::sort): use '<', never '<='.
 template <class T, class Before>
 void quickSort(std::vector<T>& a, Before before) {
     if (a.size() < 2) return;

@@ -53,13 +53,14 @@ private:
 class UsernameTrie {
 public:
     UsernameTrie();
-    bool insert(const std::string& name);       // false if empty / illegal char / duplicate
+    bool insert(const std::string& name);       // false if empty / too long / illegal char / duplicate
     bool contains(const std::string& name) const;
     // Up to `limit` usernames starting with `prefix`, in alphabetical order.
     std::vector<std::string> autocomplete(const std::string& prefix, int limit) const;
     int size() const { return words_; }
 
     static constexpr int kAlphabet = 37;
+    static constexpr size_t kMaxNameLength = 64;  // usernames are short; also bounds the recursion depth
 
 private:
     struct Node {

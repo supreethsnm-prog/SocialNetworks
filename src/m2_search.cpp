@@ -7,7 +7,7 @@ namespace sn {
 // ------------------------------ UserTable ----------------------------------
 
 UserTable::UserTable(int capacity, double maxLoad)
-    : buckets_(capacity < 1 ? 7 : capacity, nullptr), maxLoad_(maxLoad > 0 ? maxLoad : 1.0) {}
+    : buckets_(capacity < 1 ? 7 : capacity, nullptr), maxLoad_(maxLoad < 0.1 ? 0.1 : maxLoad) {}
 
 UserTable::~UserTable() {
     for (Node* head : buckets_) {
@@ -21,7 +21,7 @@ UserTable::~UserTable() {
 
 bool UserTable::insert(const User& u) {
     if (u.id <= 0 || find(u.id) != nullptr) return false;
-    if (static_cast<double>(count_ + 1) / buckets_.size() > maxLoad_) rehash(static_cast<int>(buckets_.size()) * 2 + 1);
+    while (static_cast<double>(count_ + 1) / buckets_.size() > maxLoad_) rehash(static_cast<int>(buckets_.size()) * 2 + 1);
     int i = indexOf(u.id);
     buckets_[i] = new Node{u, buckets_[i]};  // insert at head of the chain: O(1)
     ++count_;
@@ -100,7 +100,7 @@ int UsernameTrie::symbol(char c) {
 
 bool UsernameTrie::insert(const std::string& raw) {
     std::string name = toLower(raw);
-    if (name.empty()) return false;
+    if (name.empty() || name.size() > kMaxNameLength) return false;
     for (char c : name)
         if (symbol(c) < 0) return false;
     int cur = 0;

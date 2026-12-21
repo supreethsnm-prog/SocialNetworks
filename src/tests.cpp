@@ -102,6 +102,7 @@ Stats testGraph() {
     check(g.dfsOrder(0) == std::vector<int>({0, 1, 2}), "DFS visit order");
     check(g.dfsOrder(5) == std::vector<int>({5}), "DFS from isolated user");
     check(g.dfsOrder(42).empty(), "DFS from invalid user is empty");
+    check(g.neighbours(-1).empty() && g.neighbours(99).empty() && g.neighbours(0).size() == 2, "neighbours(): out-of-range user gives an empty list");
 
     auto comm = g.communities();
     check(comm.size() == 3, "3 communities");
@@ -212,6 +213,10 @@ Stats testSearch() {
     check(grow.longestChain() <= 12, "chains stay short after growth");
     UserTable weird(-4, -1.0);
     check(weird.capacity() >= 1 && weird.insert({1, "x", 0}), "invalid constructor args are repaired");
+    UserTable tiny(7, 1e-9);  // absurdly small max load must not loop forever or blow up
+    bool tinyOk = true;
+    for (int i = 1; i <= 50; ++i) tinyOk = tinyOk && tiny.insert({i, "t", i});
+    check(tinyOk && tiny.loadFactor() <= 0.1 + 1e-9 && tiny.find(50) != nullptr, "tiny max load is clamped; load factor bound holds after every insert");
 
     // --- trie ---
     UsernameTrie tr;
@@ -229,6 +234,9 @@ Stats testSearch() {
     t2.insert("user_9");
     t2.insert("user_10");
     check(t2.autocomplete("user_", 5) == std::vector<std::string>({"user_10", "user_9"}), "digits and underscore ordering");
+    UsernameTrie t3;
+    check(t3.insert(std::string(64, 'a')) && !t3.insert(std::string(65, 'a')), "username length cap (64 ok, 65 rejected)");
+    check(t3.autocomplete("a", 5).size() == 1 && t3.contains(std::string(64, 'a')), "longest allowed username is searchable");
 
     // --- string matching ---
     auto bf = bruteForceSearch("abracadabra", "abra");
@@ -419,6 +427,8 @@ Stats testAnalytics() {
     check(ties.query(0, 3).index == 1, "ties return the smallest index");
     check(seg.query(5, 2).index == -1 && seg.query(-1, 3).index == -1 && seg.query(0, 8).index == -1, "invalid ranges");
     check(seg.update(6, 10) && seg.query(0, 7).value == 560 && seg.query(0, 7).index == 3, "point update changes the maximum");
+    SegmentTree extreme({LLONG_MIN, 5});
+    check(extreme.query(0, 0).index == 0 && extreme.query(0, 0).value == LLONG_MIN && extreme.query(0, 1).index == 1, "LLONG_MIN element is a valid answer (not confused with 'no overlap')");
     check(!seg.update(8, 1) && !seg.update(-1, 1), "update out of range");
     SegmentTree none(std::vector<long long>{});
     check(none.query(0, 0).index == -1 && !none.update(0, 1) && none.size() == 0, "empty segment tree");

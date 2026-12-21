@@ -59,7 +59,8 @@ public:
 
     int userCount() const { return static_cast<int>(adj_.size()); }
     int friendshipCount() const { return edges_; }
-    const std::vector<Edge>& neighbours(int u) const { return adj_[u]; }
+    // Friends of u with their weights (empty list for an out-of-range user).
+    const std::vector<Edge>& neighbours(int u) const { return valid(u) ? adj_[u] : kNoEdges; }
 
     // Adds an undirected friendship. Returns false for out-of-range users,
     // self-loops, weight < 1 or a duplicate friendship. O(deg(u)).
@@ -75,7 +76,8 @@ public:
 
     // DFS visit order from src (iterative, same order as the recursive version).
     std::vector<int> dfsOrder(int src) const;
-    // Connected components (communities) found with DFS. O(V + E).
+    // Connected components (communities) found with DFS. O(V + E) to find them, plus
+    // O(V log V) to sort the members of each community.
     std::vector<std::vector<int>> communities() const;
 
     // Dijkstra with a binary heap: minimum total social distance. O((V + E) log V).
@@ -92,6 +94,7 @@ public:
 private:
     bool valid(int u) const { return u >= 0 && u < userCount(); }
 
+    static const std::vector<Edge> kNoEdges;
     std::vector<std::vector<Edge>> adj_;
     int edges_ = 0;
     DisjointSet groups_;
