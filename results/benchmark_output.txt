@@ -1,0 +1,124 @@
+=== BENCHMARKS (std::chrono::steady_clock, fixed random seeds) ===
+Running graph experiments...
+Running lookup / trie experiments...
+Running string search experiments...
+Running sorting / heap experiments...
+Running range query experiments...
+Running AVL / topological sort experiments...
+
+--- Graph algorithms (E = 4V)  (time in ms, median of runs) ---
+         n                             BFS                             DFS                        Dijkstra                         Kruskal                     Communities
+      2000                           0.023                           0.077                           0.185                           0.569                           0.063
+      4000                           0.069                           0.140                           0.446                           1.178                           0.208
+      8000                           0.140                           0.379                           0.570                           2.461                           0.500
+     16000                           0.434                           0.996                           2.198                           5.146                           1.116
+     32000                           0.994                           2.371                           3.999                          11.102                           2.446
+
+--- User lookup (2000 queries)  (time in ms, median of runs) ---
+         n                      Hash table                     Linear scan
+      1000                           0.005                           0.377
+      2000                           0.004                           0.834
+      4000                           0.005                           1.608
+      8000                           0.005                           3.308
+     16000                           0.005                           6.940
+     32000                           0.005                          15.504
+     64000                           0.005                          30.989
+
+--- Build n users  (time in ms, median of runs) ---
+         n                     Hash insert
+      1000                           0.039
+      2000                           0.061
+      4000                           0.117
+      8000                           0.235
+     16000                           0.461
+     32000                           0.925
+     64000                           1.820
+
+--- Trie  (time in ms, median of runs) ---
+         n                  Insert n names   1000 autocompletes (limit 10)
+      1000                           0.086                           0.383
+      2000                           0.177                           0.759
+      4000                           1.552                           1.474
+      8000                           3.133                           2.343
+     16000                           6.815                           2.423
+     32000                          16.176                           2.397
+     64000                          49.417                           2.475
+
+--- String search, pattern length 8  (time in ms, median of runs) ---
+         n                     Brute force                     Boyer-Moore
+    100000                           0.121                           0.064
+    200000                           0.240                           0.125
+    400000                           0.487                           0.257
+    800000                           0.967                           0.520
+   1600000                           1.943                           1.048
+
+--- String search, text 800000, varying pattern length  (time in ms, median of runs) ---
+         n                     Brute force                     Boyer-Moore
+         2                           0.966                           1.715
+         4                           0.982                           0.898
+         8                           0.973                           0.485
+        16                           0.961                           0.287
+        32                           0.955                           0.178
+
+--- Sorting posts by likes  (time in ms, median of runs) ---
+         n                      Merge sort                      Quick sort           std::sort (reference)                  Selection sort
+      1000                           0.117                           0.052                           0.027                           0.328
+      2000                           0.238                           0.092                           0.075                           1.219
+      4000                           0.551                           0.266                           0.209                           4.655
+      8000                           1.267                           0.605                           0.479                          18.084
+     16000                           2.739                           1.295                           1.024                          71.386
+     32000                           5.994                           2.737                           2.199                               -
+     64000                          12.405                           5.619                           4.560                               -
+    128000                          26.303                          11.304                           9.118                               -
+
+--- Top-10 trending posts  (time in ms, median of runs) ---
+         n   Heap (build + 10 extractions)        Full merge sort, take 10
+      1000                           0.012                           0.090
+      2000                           0.023                           0.256
+      4000                           0.043                           0.571
+      8000                           0.089                           1.251
+     16000                           0.200                           2.676
+     32000                           0.448                           5.927
+     64000                           1.002                          12.459
+    128000                           2.025                          26.304
+
+--- Range sum: 5000 updates + 5000 queries  (time in ms, median of runs) ---
+         n                    Fenwick tree                Naive array scan
+      1000                           0.124                           0.525
+      2000                           0.087                           0.981
+      4000                           0.094                           1.884
+      8000                           0.120                           3.742
+     16000                           0.129                           7.428
+     32000                           0.133                          15.241
+     64000                           0.148                          29.328
+
+--- Range max: 5000 updates + 5000 queries  (time in ms, median of runs) ---
+         n                    Segment tree                Naive array scan
+      1000                           1.150                           0.875
+      2000                           1.312                           1.782
+      4000                           1.462                           3.540
+      8000                           1.616                           7.205
+     16000                           1.844                          14.445
+     32000                           2.111                          29.748
+     64000                           2.505                          57.338
+
+--- AVL leaderboard  (time in ms, median of runs) ---
+         n    Insert n users (sorted keys)              10000 rank queries
+      1000                           0.096                           0.409
+      2000                           0.146                           0.471
+      4000                           0.289                           0.563
+      8000                           0.608                           0.663
+     16000                           1.276                           0.766
+     32000                           2.676                           0.942
+     64000                           5.625                           1.151
+    128000                          12.484                           1.438
+
+--- Topological sort (DFS)  (time in ms, median of runs) ---
+         n                  Reply ordering
+     10000                           0.254
+     20000                           0.610
+     40000                           1.459
+     80000                           3.271
+    160000                           7.359
+
+Wrote 174 measurements to results/benchmark.csv

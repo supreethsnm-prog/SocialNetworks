@@ -1,0 +1,117 @@
+
+=================================================================
+  SOCIAL NETWORK ANALYTICS ENGINE - DEMO
+=================================================================
+
+=================================================================
+  [Module 1] Friend graph  (weight = social distance, 1 = closest)
+=================================================================
+Users: 10   Friendships: 9
+  aarav: meera(2) rohan(5) 
+  meera: aarav(2) sneha(1) ananya(6) 
+  rohan: aarav(5) sneha(3) 
+  sneha: meera(1) rohan(3) vikram(4) 
+  vikram: sneha(4) kiran(2) 
+  ananya: meera(6) kiran(1) 
+  kiran: vikram(2) ananya(1) 
+  divya: imran(3) 
+  imran: divya(3) 
+  zoya: 
+BFS order from aarav        : aarav -> meera -> rohan -> sneha -> ananya -> vikram -> kiran
+DFS order from aarav        : aarav -> meera -> sneha -> rohan -> vikram -> kiran -> ananya
+Degrees of separation aarav -> kiran : 3 hops
+Degrees of separation aarav -> zoya  : -1 (not connected)
+Communities found by DFS    : 3
+  community 1: aarav, meera, rohan, sneha, vikram, ananya, kiran
+  community 2: divya, imran
+  community 3: zoya
+Dijkstra closest path aarav -> kiran: aarav -> meera -> sneha -> vikram -> kiran   (total distance 9)
+Dijkstra aarav -> zoya      : unreachable
+Kruskal minimum-cost links  : total 16, 7 links, a forest (some groups are separate)
+  meera - sneha : 1
+  ananya - kiran : 1
+  aarav - meera : 2
+  vikram - kiran : 2
+  rohan - sneha : 3
+  divya - imran : 3
+  sneha - vikram : 4
+Union-Find groups now       : 3   (aarav & imran same group? no)
+After kiran-divya friendship: groups = 2   (aarav & imran same group? yes)
+
+=================================================================
+  [Module 2] User records & search
+=================================================================
+Separate-chaining hash table (key mod 7):
+  Bucket 0: [7:kiran] -> NULL
+  Bucket 1: [8:divya] -> [1:aarav] -> NULL
+  Bucket 2: [9:imran] -> [2:meera] -> NULL
+  Bucket 3: [10:zoya] -> [3:rohan] -> NULL
+  Bucket 4: [4:sneha] -> NULL
+  Bucket 5: [5:vikram] -> NULL
+  Bucket 6: [6:ananya] -> NULL
+Load factor alpha = 10/7 = 1.42857, longest chain = 2
+find(8)  -> divya (5400 followers)
+find(99) -> not found
+erase(10) then find(10) -> not found
+autocomplete("a") -> aarav  aarush  ananya  ananya_k  
+autocomplete("aa") -> aarav  aarush  
+autocomplete("an") -> ananya  ananya_k  
+autocomplete("zz") -> 
+Brute force search "festival" -> posts: 1 4 7
+Boyer-Moore search "festival" -> posts: 1 4 7
+Comparisons for "festival" in a 67-char text: brute force = 68, Boyer-Moore = 16 (both found index 52)
+
+=================================================================
+  [Module 3] Feed, trending & notifications
+=================================================================
+Feed - newest first (stable merge sort):
+  Post 8 | divya | likes 90 | t=8 | "Cricket practice schedule updated"
+  Post 7 | kiran | likes 700 | t=7 | "Weekend festival food stall review"
+  Post 6 | ananya | likes 340 | t=6 | "Trekking trip photos from the weekend"
+  Post 5 | vikram | likes 410 | t=5 | "New C++ tutorial: hash tables explained"
+  Post 4 | sneha | likes 560 | t=4 | "Festival of colours photo dump"
+  Post 3 | rohan | likes 80 | t=3 | "Anyone up for a cricket match this weekend"
+  Post 2 | meera | likes 340 | t=2 | "Exam week survival tips for DAA lab"
+  Post 1 | aarav | likes 120 | t=1 | "Loved the Diwali festival lights downtown"
+Feed - most liked first (post 2 stays before post 6: both have 340 likes):
+  Post 7 | kiran | likes 700 | t=7 | "Weekend festival food stall review"
+  Post 4 | sneha | likes 560 | t=4 | "Festival of colours photo dump"
+  Post 5 | vikram | likes 410 | t=5 | "New C++ tutorial: hash tables explained"
+  Post 2 | meera | likes 340 | t=2 | "Exam week survival tips for DAA lab"
+  Post 6 | ananya | likes 340 | t=6 | "Trekking trip photos from the weekend"
+  Post 1 | aarav | likes 120 | t=1 | "Loved the Diwali festival lights downtown"
+  Post 8 | divya | likes 90 | t=8 | "Cricket practice schedule updated"
+  Post 3 | rohan | likes 80 | t=3 | "Anyone up for a cricket match this weekend"
+Top 3 trending (max-heap):
+  Post 7 | kiran | likes 700 | t=7 | "Weekend festival food stall review"
+  Post 4 | sneha | likes 560 | t=4 | "Festival of colours photo dump"
+  Post 5 | vikram | likes 410 | t=5 | "New C++ tutorial: hash tables explained"
+Notification queue (capacity 3):
+  enqueue "aarav liked your post" -> ok
+  enqueue "meera sent a friend request" -> ok
+  enqueue "sneha commented" -> ok
+  enqueue "rohan mentioned you" -> REJECTED (queue full)
+  dequeue -> user 1: aarav liked your post
+  dequeue -> user 2: meera sent a friend request
+  dequeue -> user 3: sneha commented
+
+=================================================================
+  [Module 4] Analytics, leaderboard & reply order
+=================================================================
+Likes per day 1..7 : 120 340 80 560 410 90 700
+Fenwick: likes on days 2..5 = 1390, total = 2300
+After +500 likes on day 3: days 2..5 = 1890
+Segment tree: peak day in days 1..5 = day 4 (560 likes)
+Segment tree: peak day overall      = day 7 (700 likes)
+After day 5 jumps to 900            : peak day = day 5 (900 likes)
+AVL leaderboard (size 10, height 4), top 5:
+  #1 sneha - 15000 followers
+  #2 meera - 5400 followers
+  #3 divya - 5400 followers
+  #4 ananya - 2700 followers
+  #5 aarav - 1200 followers
+Rank of aarav = 5, rank of zoya = 10
+vikram gains followers (300 -> 9000): rank of vikram = 2
+Reply thread display order (DFS topological sort): post0 -> post2 -> post1 -> post5 -> post3 -> post4
+After adding a reply loop (post4 -> post0): CYCLE DETECTED - thread is invalid
+
